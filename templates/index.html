@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Q&A System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .upload-area:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .message {
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .typing-indicator {
+            display: inline-block;
+        }
+
+        .typing-indicator::after {
+            content: '...';
+            animation: typing 1.5s infinite;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                opacity: 1;
+            }
+
+            30% {
+                opacity: 0;
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .shake-animation {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+
+            70% {
+                transform: scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-8 fade-in-up">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-file-alt text-blue-600 mr-3 pulse-animation"></i>
+                Document Q&A System
+            </h1>
+            <p class="text-gray-600">Upload a document and ask questions about its content</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="uploadSection" class="bg-white rounded-lg shadow-md p-6 mb-6 hover-lift slide-in-left">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-upload text-blue-500 mr-2"></i>
+                Upload Document
+            </h2>
+
+            <div id="uploadArea" class="upload-area rounded-lg p-8 text-center cursor-pointer hover:bg-gray-50">
+                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 mb-2">Drag and drop your document here</p>
+                <p class="text-sm text-gray-500 mb-4">or</p>
+                <label for="fileInput"
+                    class="bg-blue-600 text-white px-6 py-2 rounded-lg cursor-pointer hover:bg-blue-700 transition hover-lift">
+                    Browse Files
+                </label>
+                <input type="file" id="fileInput" accept=".pdf,.txt,.docx" class="hidden">
+                <p class="text-xs text-gray-500 mt-4">Supported formats: PDF, TXT, DOCX (Max 16MB)</p>
+            </div>
+
+            <div id="uploadStatus" class="mt-4 hidden">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
+                    <div class="flex items-center">
+                        <div class="loading-spinner mr-3"></div>
+                        <span class="text-blue-700">Processing document...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Document Status -->
+        <section id="documentStatus" class="bg-green-50 border-l-4 border-green-400 p-4 rounded mb-6 hidden bounce-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-600 mr-3 pulse-animation"></i>
+                    <div>
+                        <p class="text-green-800 font-medium">Document uploaded successfully!</p>
+                        <p class="text-sm text-green-600" id="documentName"></p>
+                    </div>
+                </div>
+                <button id="resetBtn"
+                    class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition hover-lift">
+                    <i class="fas fa-redo mr-2"></i>Reset
+                </button>
+            </div>
+        </section>
+
+        <!-- Q&A Section -->
+        <section id="qaSection" class="bg-white rounded-lg shadow-md p-6 hidden fade-in-up">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-comments text-blue-500 mr-2"></i>
+                Ask Questions
+            </h2>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="bg-gray-50 rounded-lg p-4 h-96 overflow-y-auto mb-4">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-question-circle text-4xl mb-3 pulse-animation"></i>
+                    <p>Ask a question about your document</p>
+                </div>
+            </div>
+
+            <!-- Question Input -->
+            <div class="flex gap-3">
+                <input type="text" id="questionInput" placeholder="Type your question here..."
+                    class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    disabled>
+                <button id="askBtn"
+                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed hover-lift"
+                    disabled>
+                    <i class="fas fa-paper-plane mr-2"></i>Ask
+                </button>
+            </div>
+        </section>
+
+        <!-- Error Messages -->
+        <div id="errorMessage" class="bg-red-50 border-l-4 border-red-400 p-4 rounded mb-6 hidden shake-animation">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-triangle text-red-600 mr-3"></i>
+                <span class="text-red-700" id="errorText"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionActive = false;
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const documentStatus = document.getElementById('documentStatus');
+        const qaSection = document.getElementById('qaSection');
+        const questionInput = document.getElementById('questionInput');
+        const askBtn = document.getElementById('askBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+
+        // File upload handlers
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        // Handle file upload
+        async function handleFileUpload(file) {
+            hideError();
+            uploadStatus.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    sessionActive = true;
+                    documentStatus.classList.remove('hidden');
+                    qaSection.classList.remove('hidden');
+                    questionInput.disabled = false;
+                    askBtn.disabled = false;
+                    document.getElementById('documentName').textContent = file.name;
+                    uploadStatus.classList.add('hidden');
+                    fileInput.value = '';
+                } else {
+                    showError(result.error);
+                    uploadStatus.classList.add('hidden');
+                }
+            } catch (error) {
+                showError('Error uploading file. Please try again.');
+                uploadStatus.classList.add('hidden');
+            }
+        }
+
+        // Question handling
+        askBtn.addEventListener('click', askQuestion);
+        questionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                askQuestion();
+            }
+        });
+
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+            if (!question || !sessionActive) return;
+
+            // Add user message
+            addMessage(question, 'user');
+            questionInput.value = '';
+            askBtn.disabled = true;
+
+            // Add typing indicator
+            const typingId = addMessage('Thinking...', 'assistant', true);
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+
+                const result = await response.json();
+
+                // Remove typing indicator
+                removeMessage(typingId);
+
+                if (result.answer) {
+                    addMessage(result.answer, 'assistant');
+                } else {
+                    addMessage(result.error || 'Error processing question', 'assistant');
+                }
+            } catch (error) {
+                removeMessage(typingId);
+                addMessage('Error connecting to server. Please try again.', 'assistant');
+            }
+
+            askBtn.disabled = false;
+            questionInput.focus();
+        }
+
+        // Reset session
+        resetBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/reset', { method: 'POST' });
+                resetUI();
+            } catch (error) {
+                console.error('Error resetting session:', error);
+            }
+        });
+
+        // UI Helper functions
+        function addMessage(content, sender, isTyping = false) {
+            const messageDiv = document.createElement('div');
+            const messageId = 'msg-' + Date.now();
+            messageDiv.id = messageId;
+            messageDiv.className = `message mb-4 ${sender === 'user' ? 'text-right' : 'text-left'}`;
+
+            const messageContent = document.createElement('div');
+            messageContent.className = `inline-block max-w-xs lg:max-w-md px-4 py-3 rounded-lg ${sender === 'user'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-200 text-gray-800'
+                } ${isTyping ? 'typing-indicator' : ''}`;
+
+            messageContent.textContent = content;
+            messageDiv.appendChild(messageContent);
+
+            // Clear initial message if present
+            if (chatMessages.querySelector('.text-center')) {
+                chatMessages.innerHTML = '';
+            }
+
+            chatMessages.appendChild(messageDiv);
+
+            // Smooth scroll to bottom with animation
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+
+            return messageId;
+        }
+
+        function removeMessage(messageId) {
+            const message = document.getElementById(messageId);
+            if (message) {
+                message.remove();
+            }
+        }
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+            errorMessage.style.animation = 'none';
+            setTimeout(() => {
+                errorMessage.style.animation = 'shake 0.5s';
+            }, 10);
+            setTimeout(() => {
+                errorMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+
+        function resetUI() {
+            sessionActive = false;
+            documentStatus.classList.add('hidden');
+            qaSection.classList.add('hidden');
+            uploadStatus.classList.add('hidden');
+            questionInput.disabled = true;
+            askBtn.disabled = true;
+            questionInput.value = '';
+            chatMessages.innerHTML = `
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-question-circle text-4xl mb-3"></i>
+                    <p>Ask a question about your document</p>
+                </div>
+            `;
+            hideError();
+        }
+
+        // Enhanced animations for page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate elements on page load
+            const elements = document.querySelectorAll('.fade-in-up, .slide-in-left');
+            elements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            // Add smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+        });
+
+        // Enhanced button interactions
+        askBtn.addEventListener('mouseenter', () => {
+            if (!askBtn.disabled) {
+                askBtn.style.transform = 'translateY(-2px)';
+            }
+        });
+
+        askBtn.addEventListener('mouseleave', () => {
+            askBtn.style.transform = 'translateY(0)';
+        });
+
+        // Enhanced input focus effects
+        questionInput.addEventListener('focus', () => {
+            questionInput.parentElement.style.transform = 'scale(1.02)';
+            questionInput.parentElement.style.transition = 'transform 0.2s ease';
+        });
+
+        questionInput.addEventListener('blur', () => {
+            questionInput.parentElement.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+
+</html>
